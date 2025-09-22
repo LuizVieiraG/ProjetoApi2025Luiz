@@ -26,7 +26,7 @@ builder.Services.AddSwaggerGen(c =>
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         In = ParameterLocation.Header,
-        Description = "Insira 'Bearer' + espaço + token",
+        Description = "Insira 'Bearer' + espaï¿½o + token",
         Name = "Authorization",
         Type = SecuritySchemeType.ApiKey,
         Scheme = "Bearer"
@@ -45,6 +45,10 @@ builder.Services.AddSwaggerGen(c =>
 
 
 //configurar JWT
+var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key not found");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("JWT Issuer not found");
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? throw new InvalidOperationException("JWT Audience not found");
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -59,10 +63,11 @@ builder.Services.AddAuthentication(options =>
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
 
-                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-                        ValidAudience = builder.Configuration["Jwt:Audience"],
-                        IssuerSigningKey = new SymmetricSecurityKey
-                      (Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+                        ValidIssuer = jwtIssuer,
+                        ValidAudience = jwtAudience,
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+                        
+                        ClockSkew = TimeSpan.Zero // Remove a tolerÃ¢ncia de tempo
                     };
                 });
 builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
@@ -81,13 +86,34 @@ builder.Services.AddDbContext<EmpresaContexto>
 builder.Services.AddAutoMapper(
     p => p.AddProfile<MappingProfile>());
 
-//configurar injeção de dependencia
+//configurar injeï¿½ï¿½o de dependencia
 builder.Services.AddScoped<ICategoriaRepositorio,
     CategoriaRepositorio>();
 builder.Services.AddScoped<ICategoriaService,
     CategoriaService>();
 builder.Services.AddScoped<IValidator<CategoriaDto>,
         CategoriaValidation>();
+
+// RepositÃ³rios
+builder.Services.AddScoped<IProdutoRepositorio, ProdutoRepositorio>();
+builder.Services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
+builder.Services.AddScoped<IVendaRepositorio, VendaRepositorio>();
+builder.Services.AddScoped<IItemVendaRepositorio, ItemVendaRepositorio>();
+builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+
+// ServiÃ§os
+builder.Services.AddScoped<IProdutoService, ProdutoService>();
+builder.Services.AddScoped<IClienteService, ClienteService>();
+builder.Services.AddScoped<IVendaService, VendaService>();
+builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+
+// ValidaÃ§Ãµes
+builder.Services.AddScoped<IValidator<ProdutoDto>, ProdutoValidation>();
+builder.Services.AddScoped<IValidator<ClienteDto>, ClienteValidation>();
+builder.Services.AddScoped<IValidator<VendaDto>, VendaValidation>();
+builder.Services.AddScoped<IValidator<CreateUsuarioDto>, CreateUsuarioValidation>();
+builder.Services.AddScoped<IValidator<UpdateUsuarioDto>, UpdateUsuarioValidation>();
+builder.Services.AddScoped<IValidator<ChangePasswordDto>, ChangePasswordValidation>();
 
 var app = builder.Build();
 
