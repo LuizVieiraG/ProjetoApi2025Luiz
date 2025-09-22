@@ -9,7 +9,7 @@ namespace Dominio.Entidades
     public class Produto
     {
         public int Id { get; set; }
-        public string Nome { get; set; } = String.Empty;
+        public string Nome { get; set; } = String.Empty;//kk
         public string Descricao { get; set; } = String.Empty;
         public string Marca { get; set; } = String.Empty;
         public string Modelo { get; set; } = String.Empty;
